@@ -22,6 +22,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
     private final OrderItemService orderItemService;
+    private final UserService userService;
 
     private OrderDTO mapToDTO(Order order) {
         OrderDTO dto = new OrderDTO();
@@ -41,6 +42,40 @@ public class OrderService {
         dto.setProductName(orderItem.getProduct().getName());
         return dto;
     }
+
+    public OrderDTO cancelOrder(int id){
+        Order order = orderRepository.findById(id)
+                .orElseThrow(()-> new RuntimeException("Order not found"));
+
+        //confirm Ownership
+        User currentUser = userService.getCurrentUser();
+        if(!currentUser.getRole().equals("ADMIN") && currentUser.getUserId() != order.getUser().getUserId()) {
+            throw new RuntimeException("User not authorized");
+        }
+        order.setStatus(Order.Status.CANCELLED);
+        return mapToDTO(orderRepository.save(order));
+    }
+
+    public OrderDTO findById(int id){
+        Order order = orderRepository.findById(id)
+                .orElseThrow(()-> new RuntimeException("Order not found"));
+
+        //confirm Ownership
+        User currentUser = userService.getCurrentUser();
+        if(!currentUser.getRole().equals("ADMIN") && currentUser.getUserId() != order.getUser().getUserId()) {
+            throw new RuntimeException("User not authorized");
+        }
+        return mapToDTO(order);
+    }
+
+
+
+
+
+
+
+
+
 
     @Transactional
     public CheckoutResponseDTO checkout(CheckoutDTO dto){
@@ -90,17 +125,4 @@ public class OrderService {
                 .map(this::mapToDTO).collect(Collectors.toList());
     }
 
-    public OrderDTO findById(int id){
-        Order order = orderRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("Order not found"));
-        return mapToDTO(order);
-
-    }
-    public OrderDTO cancelOrder(int id){
-        Order order = orderRepository.findById(id)
-                        .orElseThrow(()-> new RuntimeException("Order not found"));
-
-        order.setStatus(Order.Status.CANCELLED);
-        return mapToDTO(orderRepository.save(order));
-    }
 }

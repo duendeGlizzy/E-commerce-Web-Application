@@ -5,6 +5,7 @@ import com.e_commerce.demo.entities.User;
 import com.e_commerce.demo.repository.UserRepository;
 import com.e_commerce.demo.services.AuthService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +20,8 @@ public class AuthController {
 
     private final UserRepository userRepository;
     private final Map<String, AuthService> authServices;
+
+
 
     @PostMapping("/login")
     public String login(@RequestBody LoginDTO loginDTO){

@@ -2,6 +2,7 @@ package com.e_commerce.demo.controllers;
 
 import com.e_commerce.demo.dto.ProductDTO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import com.e_commerce.demo.services.ProductService;
 
@@ -24,16 +25,18 @@ public class ProductController {
         return productService.getProductById(id);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ProductDTO addProducts(@RequestBody ProductDTO productDTO) {
         return productService.addProduct(productDTO);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ProductDTO updateProduct(@RequestBody ProductDTO productDTO, @PathVariable int id) {
         return productService.updateProduct(id, productDTO);
     }
-
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public void deleteProduct(@PathVariable int id) {
         productService.deleteProduct(id);
