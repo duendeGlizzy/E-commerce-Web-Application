@@ -80,8 +80,7 @@ public class OrderService {
     @Transactional
     public CheckoutResponseDTO checkout(CheckoutDTO dto){
 
-        User user = userRepository.findById(dto.getUserId())
-                .orElseThrow(()-> new RuntimeException("User not found"));
+        User user = userService.getCurrentUser();
 
         Order order = new Order();
         order.setUser(user);
