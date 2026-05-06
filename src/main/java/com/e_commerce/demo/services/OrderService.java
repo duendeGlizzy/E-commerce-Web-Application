@@ -36,7 +36,7 @@ public class OrderService {
     private OrderItemDTO mapToItemDTO(OrderItem orderItem) {
         OrderItemDTO dto = new OrderItemDTO();
 
-        dto.setProductId(orderItem.getProduct().getId());
+        dto.setProductId(orderItem.getProduct().getProductId());
         dto.setQuantity(orderItem.getQuantity());
         dto.setPrice(orderItem.getPrice());
         dto.setProductName(orderItem.getProduct().getName());

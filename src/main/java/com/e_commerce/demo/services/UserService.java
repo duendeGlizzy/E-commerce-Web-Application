@@ -5,6 +5,8 @@ import com.e_commerce.demo.dto.UserDTO;
 import com.e_commerce.demo.entities.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.e_commerce.demo.repository.UserRepository;
 
@@ -15,10 +17,12 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
+        this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
     public User getCurrentUser() {
@@ -58,6 +62,8 @@ public class UserService {
         user.setUsername(dto.getUsername());
         user.setEmail(dto.getEmail());
 
+        userRepository.save(user);
+
         return mapToDTO(user);
     }
 
@@ -73,6 +79,8 @@ public class UserService {
         userDTO.setUserId(user.getUserId());
         userDTO.setUsername(user.getUsername());
         userDTO.setEmail(user.getEmail());
+        userDTO.setPassword(passwordEncoder.encode(user.getPassword()));
+        userDTO.setRole(user.getRole());
         return userDTO;
     }
 
@@ -80,6 +88,8 @@ public class UserService {
         User user = new User();
         user.setUsername(userDTO.getUsername());
         user.setEmail(userDTO.getEmail());
+        user.setPassword(passwordEncoder.encode(userDTO.getPassword()));
+        user.setRole(userDTO.getRole());
         return user;
     }
 
@@ -94,6 +104,7 @@ public class UserService {
 
     public UserDTO createUser(UserDTO dto) {
         User user = mapToUser(dto);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         User savedUser = userRepository.save(user);
         return mapToDTO(savedUser);
     }

@@ -21,12 +21,12 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "product_id")
-    private int Id;
+    private int productId;
 
     @Column(name = "name")
     private String name;
 
-    @Column(name = "desription")
+    @Column(name = "description")
     private String description;
 
     @Column(name = "price")

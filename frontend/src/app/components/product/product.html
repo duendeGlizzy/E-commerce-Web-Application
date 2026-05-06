@@ -1,0 +1,53 @@
+<div class="mb-3" xmlns:trackBy="http://www.w3.org/1999/xhtml" xmlns:trackBy="http://www.w3.org/1999/xhtml"
+     xmlns:trackBy="http://www.w3.org/1999/xhtml" xmlns:trackBy="http://www.w3.org/1999/xhtml">
+
+  <h2 class="mb-3">categories:</h2>
+  <button class="btn btn-outline-primary me-2"
+          (click)="selectCategory(null)">
+    All
+  </button>
+
+  <button
+    *ngFor="let cat of categories; trackBy: trackByCategory"
+    class="btn"
+    [class.btn-primary]="selectedCategory === cat.categoryId"
+    [class.btn-outline-secondary]="selectedCategory !== cat.categoryId"
+    (click)="selectCategory(cat.categoryId)">
+    {{ cat.name }}
+  </button>
+
+</div>
+
+<h2 class="mb-3">Products</h2>
+
+<div class="container">
+  <div class="row">
+
+    <div
+      *ngFor="let product of products$ | async";
+         class="col-md-4 mb-3">
+
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+
+          <h5 class="card-title">{{ product.name }}</h5>
+
+          <p class="text-success">
+            ${{ product.price }}
+          </p>
+
+          <p *ngIf="product.description" class="text-muted">
+            {{ product.description }}
+          </p>
+
+          <button class="btn btn-primary w-100">
+            Add to Cart
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

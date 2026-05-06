@@ -23,7 +23,7 @@ public class ProductService {
 
     private ProductDTO mapToDTO(Product product) {
         ProductDTO productDTO = new ProductDTO();
-        productDTO.setId(product.getId());
+        productDTO.setId(product.getProductId());
         productDTO.setName(product.getName());
         productDTO.setDescription(product.getDescription());
         productDTO.setPrice(product.getPrice());
@@ -87,5 +87,13 @@ public class ProductService {
             throw new IllegalArgumentException("Product not found");
         }
         productRepository.deleteById(id);
+    }
+
+    public List<ProductDTO> findByCategory(Integer categoryId) {
+
+        return productRepository.findByCategory_Id(categoryId)
+                .stream()
+                .map(this::mapToDTO)
+                .toList();
     }
 }
