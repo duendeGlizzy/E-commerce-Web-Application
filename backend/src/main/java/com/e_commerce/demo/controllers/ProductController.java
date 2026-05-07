@@ -3,8 +3,6 @@ package com.e_commerce.demo.controllers;
 import com.e_commerce.demo.dto.ProductDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import com.e_commerce.demo.services.ProductService;
 

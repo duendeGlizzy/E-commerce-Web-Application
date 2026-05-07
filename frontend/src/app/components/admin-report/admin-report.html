@@ -1,0 +1,115 @@
+<div class="container mt-4">
+
+  <h2 class="text-center mb-4">Admin Report</h2>
+
+  <div class="card mb-4">
+    <div class="card-header bg-dark text-white">
+      Orders Report (Generated: {{ today | date:'short' }})
+    </div>
+
+    <div class="card-body table-responsive">
+      <table class="table table-striped">
+        <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>User</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th>Date</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let o of orders">
+          <td>{{ o.orderId }}</td>
+          <td>{{ o.username }}</td>
+          <td>{{ o.status }}</td>
+          <td>${{ o.totalAmount }}</td>
+          <td>{{ o.createdAt | date:'short' }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      Order Items Report
+    </div>
+
+    <div class="card-body table-responsive">
+      <table class="table table-bordered">
+        <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Price</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let i of orderItems">
+          <td>{{ i.orderId }}</td>
+          <td>{{ i.productName }}</td>
+          <td>{{ i.quantity }}</td>
+          <td>${{ i.price }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-success text-white">
+      Products Report
+    </div>
+
+    <div class="card-body table-responsive">
+      <table class="table table-striped">
+        <thead>
+        <tr>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Category</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let p of products">
+          <td>{{ p.name }}</td>
+          <td>${{ p.price }}</td>
+          <td>{{ p.stock }}</td>
+          <td>{{ p.categoryName }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-warning">
+      Categories Report
+    </div>
+
+    <div class="card-body table-responsive">
+      <table class="table table-hover">
+        <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let c of categories">
+          <td>{{ c.name }}</td>
+          <td>{{ c.description }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

@@ -26,4 +26,8 @@ public class Category {
     @Column(name = "description")
     private String description;
 
+
+
+    public Category(String name, String description) {}
+
 }

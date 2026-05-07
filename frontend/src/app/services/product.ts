@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient} from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProductService {
 
-  private apiUrl = 'http://localhost:8080/api/products';
+  private apiUrl = `${environment.apiUrl}/products`;
 
   constructor(private http: HttpClient) {}
 
@@ -14,17 +15,17 @@ export class ProductService {
 
     if (categoryId !== undefined && categoryId !== null) {
       return this.http.get<any[]>(
-        `http://localhost:8080/api/products?categoryId=${categoryId}`,{withCredentials: true}
+        `${this.apiUrl}?categoryId=${categoryId}`,{withCredentials: true}
       );
     }
 
     return this.http.get<any[]>(
-      `http://localhost:8080/api/products`,{withCredentials: true}
+      this.apiUrl,{withCredentials: true}
     );
   }
   updateProduct(product:any){
     return this.http.put(
-      `http://localhost:8080/api/products/${product.id}`,
+      `${this.apiUrl}/${product.id}`,
       product,
       {withCredentials: true}
 
@@ -32,14 +33,14 @@ export class ProductService {
   }
   createProduct(product: any){
     return this.http.post(
-        `http://localhost:8080/api/products`,
+        this.apiUrl,
       product,
       {withCredentials: true}
     );
   }
   deleteProduct(product: any){
     return this.http.delete(
-      `http://localhost:8080/api/products/${product.id}`,
+      `${this.apiUrl}/${product.id}`,
       {withCredentials: true}
     );
   }

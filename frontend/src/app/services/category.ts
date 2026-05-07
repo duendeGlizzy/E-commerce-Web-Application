@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CategoryService {
 
-  private api = 'http://localhost:8080/api/categories';
+  private api = `${environment.apiUrl}/categories`;
 
   constructor(private http: HttpClient) {}
 
@@ -16,7 +17,7 @@ export class CategoryService {
 
   updateCategory(category : any){
     return this.http.put(
-      `http://localhost:8080/api/categories/${category.categoryId}`,
+      `${this.api}/${category.categoryId}`,
       category,
       {withCredentials: true}
     );
@@ -24,7 +25,7 @@ export class CategoryService {
 
   createCategory(category: any){
    return this.http.post(
-      `http://localhost:8080/api/categories`,
+      this.api,
       category,
       {withCredentials: true}
     );
@@ -32,7 +33,7 @@ export class CategoryService {
 
   deleteCategory(id: number) {
     return this.http.delete(
-      `http://localhost:8080/api/categories/${id}`,
+      `${this.api}/${id}`,
       { withCredentials: true }
     );
   }

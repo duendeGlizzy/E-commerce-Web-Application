@@ -31,6 +31,14 @@ public class OrderService {
         dto.setUserId(order.getUser().getUserId());
         dto.setTotalAmount(order.getTotalAmount());
         dto.setStatus(order.getStatus());
+
+        dto.setItems(
+                order.getOrderItems()
+                        .stream()
+                        .map(this::mapToItemDTO)
+                        .collect(Collectors.toList())
+        );
+
         return dto;
     }
     private OrderItemDTO mapToItemDTO(OrderItem orderItem) {

@@ -10,32 +10,34 @@
         <li class="nav-item">
           <a class="nav-link active" href="#">Home</a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#">Features</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#">Pricing</a>
+        <li *ngIf="authService.getRole() == 'ADMIN'" class="nav-item">
+          <a class="nav-link" routerLink="/admin/dashboard">Admin Dashboard</a>
         </li>
       </ul>
-      <div class="ms-auto d-flex align-items-center gap-2">
-        <form class="d-flex" role="search">
-          <input class="form-control me-2" type="search" placeholder="Search">
-          <button class="btn btn-outline-success" type="submit">Search</button>
+      <div  class="ms-auto d-flex align-items-center gap-2">
+        <form
+          *ngIf="authService.getRole() !== 'ADMIN'"
+          class="d-flex"
+          role="search"
+          (submit)="onSearch($event)">
+          <input
+            class="form-control me-2"
+            type="search"
+            placeholder="Search products..."
+            [(ngModel)]="searchTerm"
+            name="search">
+          <button class="btn btn-outline-success" type="submit">Search
+          </button>
         </form>
         <div class="dropdown">
           <button class="btn btn-secondary dropdown-toggle"
-                  data-bs-toggle="dropdown">
-            Menu
+                  data-bs-toggle="dropdown">Menu
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
-
+            <li><a class="dropdown-item" *ngIf="authService.getRole() == 'ADMIN'" routerLink="/admin/report">Generate Report</a></li>
             <li><a class="dropdown-item" *ngIf="!authService.isLoggedIn()" routerLink="/login">Login</a></li>
-
             <li><a class="dropdown-item" *ngIf="authService.isLoggedIn()" (click)="logout()">Logout</a></li>
-
-            <li><a class="dropdown-item" *ngIf="authService.isLoggedIn() && authService.getRole() !== 'ADMIN' "   href="#">Profile</a></li>
-            <li><a class="dropdown-item" *ngIf="authService.isLoggedIn() && authService.getRole() !== 'ADMIN' "   href="#">Cart</a></li>
-
+            <li><a class="dropdown-item" *ngIf="authService.isLoggedIn() && authService.getRole() !== 'ADMIN' "   routerLink="/cart">View Cart</a></li>
           </ul>
         </div>
       </div>
