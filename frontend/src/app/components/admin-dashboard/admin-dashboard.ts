@@ -6,6 +6,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CategoryService } from '../../services/category';
 import { UserService } from '../../services/user';
+import { OrderService} from '../../services/order';
 
 
 @Component({
@@ -22,6 +23,10 @@ import { UserService } from '../../services/user';
 
 export class AdminDashboard {
 
+  productInvalid = false;
+  categoryInvalid = false;
+  userInvalid = false;
+  orders: any[] = [];
   categories: any[] = [];
   selectedCategory: any = null;
   products: any[] = [];
@@ -59,25 +64,74 @@ export class AdminDashboard {
               private productService: ProductService,
               private categoryService: CategoryService,
               private cdr: ChangeDetectorRef,
+              private orderService: OrderService,
               private userService: UserService) {}
 
   ngOnInit(){
     this.loadProducts();
     this.loadCategories();
     this.loadUsers();
+    this.loadOrders();
+  }
+
+  validateProduct(){
+    const p = this.selectedProduct || this.newProduct;
+
+    this.productInvalid =
+      !p?.name ||
+      !p?.description ||
+      p?.price <= 0 ||
+      p?.stock < 0;
+  }
+
+  validateCategory(){
+    const c = this.selectedCategory || this.newCategory;
+
+    this.categoryInvalid =
+      !c?.name ||
+      !c?.description;
+  }
+
+  validateUser(){
+    const u = this.selectedUser || this.newUser;
+
+    this.userInvalid =
+      !u?.username ||
+      !u?.emial ||
+      !u?.password ||
+      !u?.role;
+  }
+
+
+
+
+
+
+  loadOrders(){
+    return this.orderService.getOrders().subscribe(data =>{
+      this.orders = data;
+      this.cdr.detectChanges();
+    });
   }
 
   loadProducts(){
     this.productService.getProducts().subscribe(data =>{
       this.products = data;
       this.cdr.detectChanges();
-    })
+    });
   }
   editProduct(product:any){
     this.selectedProduct = {...product};
     this.isEditingProd = true;
   }
   saveProduct(){
+
+    this.validateProduct()
+    if(this.productInvalid){
+      alert("Please fill out all fields correctly");
+      return;
+    }
+
     this.productService.updateProduct(this.selectedProduct).subscribe(()=>{
       this.loadProducts();
       this.isEditingProd = false;
@@ -85,6 +139,15 @@ export class AdminDashboard {
     });
   }
   createProduct(){
+
+    if (!this.newProduct.name || !this.newProduct.description ||
+      this.newProduct.price <= 0 || this.newProduct.stock < 0) {
+      alert("Fill out all fields correctly");
+      return;
+    }
+
+
+
     this.productService.createProduct(this.newProduct).subscribe(()=>{
       this.loadProducts();
       this.newProduct ={
@@ -119,6 +182,14 @@ export class AdminDashboard {
     this.isEditingCat = true;
   }
   saveCategory(){
+    this.validateCategory();
+
+    if(this.categoryInvalid){
+      alert("Please fill all fields correctly");
+      return;
+    }
+
+
     this.categoryService.updateCategory(this.selectedCategory).subscribe(()=>{
       this.loadCategories();
       this.isEditingCat = false;
@@ -126,6 +197,11 @@ export class AdminDashboard {
       });
   }
   createCategory(){
+    if (!this.newCategory.name || !this.newCategory.description) {
+      alert("Please fill out all fields correctly");
+      return;
+    }
+
     this.categoryService.createCategory(this.newCategory).subscribe(()=>{
       this.loadCategories();
       this.newCategory ={
@@ -137,8 +213,6 @@ export class AdminDashboard {
   }
   deleteCategory() {
 
-    console.log("DELETE CALLED - selectedCategory =", this.selectedCategory);
-    console.log("DELETE CALLED - id =", this.selectedCategory?.categoryId);
     const id = this.selectedCategory?.categoryId;
 
     if (!id) {
@@ -168,6 +242,13 @@ export class AdminDashboard {
     this.isEditingUser = true;
   }
   saveUser(){
+    this.validateUser();
+
+    if(this.userInvalid){
+      alert("Please fill all user fields correctly");
+      return;
+    }
+
     this.userService.updateUser(this.selectedUser).subscribe(()=>{
       this.loadUsers();
       this.isEditingUser = false;
@@ -175,6 +256,14 @@ export class AdminDashboard {
     });
   }
   createUser(){
+    if (!this.newUser.username ||
+      !this.newUser.email ||
+      !this.newUser.password ||
+      !this.newUser.role) {
+      alert("Please fill out all fields Correctly");
+      return;
+    }
+
     this.userService.createUser(this.newUser).subscribe(()=>{
       this.loadUsers();
       this.newUser = {
