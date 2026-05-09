@@ -29,33 +29,25 @@ public class AuthController {
 
 
     @PostMapping("/login")
-    public Map<String, String> login(@RequestBody LoginDTO loginDTO, HttpServletRequest request) {
+public Map<String, String> login(@RequestBody LoginDTO loginDTO) {
 
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        loginDTO.getUsername(),
-                        loginDTO.getPassword()
-                )
-        );
+    Authentication authentication = authenticationManager.authenticate(
+            new UsernamePasswordAuthenticationToken(
+                    loginDTO.getUsername(),
+                    loginDTO.getPassword()
+            )
+    );
 
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
+    SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        SecurityContextHolder.setContext(context);
+    User user = userRepository.findByUsername(loginDTO.getUsername())
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
-        request.getSession(true).setAttribute(
-                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                context
-        );
-
-        User user = userRepository.findByUsername(loginDTO.getUsername())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        return Map.of(
-                "role", user.getRole(),
-                "redirect", user.getRole().equals("ADMIN") ? "/admin/dashboard" : "/products"
-        );
-    }
+    return Map.of(
+            "role", user.getRole(),
+            "redirect", user.getRole().equals("ADMIN") ? "/admin/dashboard" : "/products"
+    );
+}
 
     @PostMapping("/logout")
     public void logout(HttpServletRequest request) {

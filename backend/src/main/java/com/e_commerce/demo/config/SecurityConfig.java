@@ -14,43 +14,51 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-
-
+import org.springframework.web.cors.CorsConfigurationSource;
 
 @Configuration
-
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,
-                                           AuthenticationProvider authProvider) throws Exception {
+                                           AuthenticationProvider authProvider,
+                                           CorsConfigurationSource corsConfigurationSource) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> {})
+
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
+
+                .securityContext(securityContext ->
+                        securityContext.requireExplicitSave(false)
+                )
+
                 .authenticationProvider(authProvider)
+
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 )
+
                 .authorizeHttpRequests(auth -> auth
-                        // ✅ PUBLIC READ ONLY
+
+                        // PUBLIC READ ONLY
                         .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
 
-                        // 🔐 ADMIN WRITE ACCESS
+                        // ADMIN WRITE ACCESS
                         .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
 
-                        // optional: protect categories write too
                         .requestMatchers(HttpMethod.POST, "/api/categories/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/categories/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/categories/**").hasRole("ADMIN")
 
-                        // auth endpoints
+                        // AUTH
                         .requestMatchers("/api/auth/**").permitAll()
 
-                        // everything else
+                        // EVERYTHING ELSE
                         .anyRequest().authenticated()
                 );
 
@@ -80,5 +88,4 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 }

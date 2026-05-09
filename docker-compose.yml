@@ -1,42 +1,27 @@
-version: "3.9"
 
 services:
 
-  mysql:
+  ecommerce-mysql:
     image: mysql:8.0
     container_name: ecommerce-mysql
-    restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: ecommerce
-      MYSQL_USER: appuser
-      MYSQL_PASSWORD: apppass
     ports:
       - "3307:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
-
-  backend:
-    build: ./backend
-    container_name: ecommerce-backend
-    restart: always
+  ecommerce-backend:
+    image: 296122126564.dkr.ecr.us-east-2.amazonaws.com/ecommerce-backend:latest
     ports:
       - "8080:8080"
-    depends_on:
-      - mysql
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce
-      SPRING_DATASOURCE_USERNAME: appuser
-      SPRING_DATASOURCE_PASSWORD: apppass
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce-mysql:3306/ecommerce
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      - ecommerce-mysql
 
   frontend:
-    build: ./frontend
+    image: 296122126564.dkr.ecr.us-east-2.amazonaws.com/ecommerce-frontend:latest
     container_name: ecommerce-frontend
-    restart: always
     ports:
-      - "4200:80"
-    depends_on:
-      - backend
-
-volumes:
-  mysql_data:
+      - "80:80"
